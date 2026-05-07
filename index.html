@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RuralZap SENAR - Proposta de API</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f7f4;
+        --panel: #ffffff;
+        --text: #17201a;
+        --muted: #667067;
+        --line: #dce2d8;
+        --accent: #19733d;
+        --accent-soft: #e7f3ea;
+        --warn: #8a5a00;
+        --warn-soft: #fff5d8;
+        --code: #111b14;
+        --code-bg: #eef2eb;
+        --blue: #145ea8;
+        --blue-soft: #e7f0fa;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+      }
+
+      main {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 40px 24px 56px;
+      }
+
+      header {
+        display: grid;
+        gap: 18px;
+        padding-bottom: 28px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        max-width: 900px;
+        font-size: clamp(2rem, 5vw, 4rem);
+        line-height: 1.04;
+        letter-spacing: 0;
+      }
+
+      h2 {
+        margin-top: 42px;
+        font-size: 1.6rem;
+        line-height: 1.2;
+        letter-spacing: 0;
+      }
+
+      h3 {
+        font-size: 1.05rem;
+        line-height: 1.25;
+        letter-spacing: 0;
+      }
+
+      .lead {
+        max-width: 820px;
+        color: var(--muted);
+        font-size: 1.08rem;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        border-radius: 999px;
+        padding: 4px 10px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.86rem;
+        font-weight: 650;
+      }
+
+      .pill.warn {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+
+      .pill.blue {
+        background: var(--blue-soft);
+        color: var(--blue);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .panel,
+      .endpoint,
+      .question {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      .panel {
+        padding: 18px;
+      }
+
+      .panel p,
+      .endpoint p,
+      .question p {
+        margin-top: 8px;
+        color: var(--muted);
+      }
+
+      .endpoint {
+        margin-top: 14px;
+        overflow: hidden;
+      }
+
+      .endpoint-head {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 10px;
+        align-items: center;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .method {
+        min-width: 54px;
+        border-radius: 6px;
+        padding: 4px 8px;
+        background: var(--blue);
+        color: #fff;
+        font-weight: 800;
+        text-align: center;
+        font-size: 0.78rem;
+      }
+
+      code {
+        font-family:
+          "SFMono-Regular", Consolas, "Liberation Mono", ui-monospace,
+          monospace;
+        color: var(--code);
+      }
+
+      .route {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+
+      .status {
+        color: var(--muted);
+        font-size: 0.82rem;
+        font-weight: 650;
+      }
+
+      .endpoint-body {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 18px;
+        padding: 16px;
+      }
+
+      pre {
+        margin: 10px 0 0;
+        overflow: auto;
+        border-radius: 8px;
+        padding: 14px;
+        background: var(--code-bg);
+        color: var(--code);
+        font-size: 0.85rem;
+        line-height: 1.45;
+      }
+
+      table {
+        width: 100%;
+        margin-top: 14px;
+        border-collapse: collapse;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: #eef2eb;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .questions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .question {
+        padding: 16px;
+      }
+
+      .callout {
+        margin-top: 18px;
+        border-left: 4px solid var(--accent);
+        background: var(--panel);
+        padding: 16px 18px;
+      }
+
+      .callout.warn {
+        border-left-color: var(--warn);
+      }
+
+      ul {
+        margin: 12px 0 0;
+        padding-left: 20px;
+      }
+
+      li + li {
+        margin-top: 6px;
+      }
+
+      @media (max-width: 820px) {
+        main {
+          padding: 28px 16px 44px;
+        }
+
+        .grid,
+        .questions,
+        .endpoint-body {
+          grid-template-columns: 1fr;
+        }
+
+        .endpoint-head {
+          grid-template-columns: auto 1fr;
+        }
+
+        .status {
+          grid-column: 2;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="meta">
+          <span class="pill">Proposta para validação</span>
+          <span class="pill blue">API somente leitura</span>
+          <span class="pill warn">Contrato ainda não fechado</span>
+        </div>
+        <h1>RuralZap SENAR: API e relatório de prestação de contas</h1>
+        <p class="lead">
+          Esta página resume uma proposta prática para Pedro validar antes de
+          construir: token de API, rotas de consulta consolidada das regionais e
+          um relatório exportável para prestação de contas.
+        </p>
+      </header>
+
+      <section aria-labelledby="entrega">
+        <h2 id="entrega">Entrega Proposta</h2>
+        <div class="grid">
+          <article class="panel">
+            <h3>Token de API</h3>
+            <p>
+              Token específico do SENAR, revogável, com escopo somente leitura e
+              limitado às 12 regionais autorizadas.
+            </p>
+          </article>
+          <article class="panel">
+            <h3>Consulta consolidada</h3>
+            <p>
+              Rotas para listar despesas por período, regional, categoria,
+              usuário, status e presença de comprovante.
+            </p>
+          </article>
+          <article class="panel">
+            <h3>Relatório pronto</h3>
+            <p>
+              Exportação em CSV/Excel para facilitar a prestação de contas sem
+              depender de integração técnica no primeiro momento.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="autenticacao">
+        <h2 id="autenticacao">Autenticação</h2>
+        <div class="callout">
+          <strong>Header proposto</strong>
+          <pre><code>Authorization: Bearer rz_senar_live_xxxxxxxxxxxxxxxxxxxxxxxx</code></pre>
+          <p>
+            O token não substitui login de usuário e não deve permitir escrita,
+            edição ou exclusão de transações.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="rotas">
+        <h2 id="rotas">Rotas Para Validar</h2>
+
+        <article class="endpoint">
+          <div class="endpoint-head">
+            <span class="method">GET</span>
+            <code class="route">/api/v1/senar/regionais</code>
+            <span class="status">Proposta</span>
+          </div>
+          <div class="endpoint-body">
+            <div>
+              <h3>O que faz</h3>
+              <p>
+                Lista as regionais disponíveis para filtro e exibição no
+                sistema consumidor.
+              </p>
+            </div>
+            <div>
+              <h3>Exemplo de resposta</h3>
+              <pre><code>{
+  "data": [
+    { "id": "space_norte", "nome": "Norte" },
+    { "id": "space_sul", "nome": "Sul" }
+  ]
+}</code></pre>
+            </div>
+          </div>
+        </article>
+
+        <article class="endpoint">
+          <div class="endpoint-head">
+            <span class="method">GET</span>
+            <code class="route">/api/v1/senar/prestacao-contas/despesas</code>
+            <span class="status">Principal</span>
+          </div>
+          <div class="endpoint-body">
+            <div>
+              <h3>O que faz</h3>
+              <p>
+                Retorna despesas detalhadas no período, com dados suficientes
+                para prestação de contas externa.
+              </p>
+              <pre><code>?startDate=2026-05-01
+&endDate=2026-05-31
+&regional=Norte
+&categoria=Combustível
+&hasAttachment=true
+&page=1
+&pageSize=100</code></pre>
+            </div>
+            <div>
+              <h3>Exemplo de resposta</h3>
+              <pre><code>{
+  "data": [
+    {
+      "id": "txn_123",
+      "regional": "Norte",
+      "valor": 220.00,
+      "data": "2026-05-05",
+      "categoria": "Combustível",
+      "descricao": "Abastecimento viagem técnica",
+      "status": "COMPLETED",
+      "criadoPor": "Letícia Aurélio dos Santos",
+      "carteira": "Cartão Corporativo SENAR",
+      "comprovantes": [
+        {
+          "id": "att_456",
+          "nomeArquivo": "nota-posto.pdf",
+          "tipo": "application/pdf",
+          "tamanhoBytes": 184221
+        }
+      ]
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "pageSize": 100,
+    "total": 1
+  }
+}</code></pre>
+            </div>
+          </div>
+        </article>
+
+        <article class="endpoint">
+          <div class="endpoint-head">
+            <span class="method">GET</span>
+            <code class="route">/api/v1/senar/prestacao-contas/resumo</code>
+            <span class="status">Proposta</span>
+          </div>
+          <div class="endpoint-body">
+            <div>
+              <h3>O que faz</h3>
+              <p>
+                Retorna totais consolidados por regional e/ou categoria para
+                visão gerencial rápida.
+              </p>
+              <pre><code>?startDate=2026-05-01
+&endDate=2026-05-31
+&groupBy=regional,categoria</code></pre>
+            </div>
+            <div>
+              <h3>Exemplo de resposta</h3>
+              <pre><code>{
+  "periodo": {
+    "inicio": "2026-05-01",
+    "fim": "2026-05-31"
+  },
+  "totalGeral": 12840.50,
+  "totais": [
+    {
+      "regional": "Norte",
+      "categoria": "Combustível",
+      "total": 1240.00,
+      "quantidade": 8
+    }
+  ]
+}</code></pre>
+            </div>
+          </div>
+        </article>
+
+        <article class="endpoint">
+          <div class="endpoint-head">
+            <span class="method">GET</span>
+            <code class="route"
+              >/api/v1/senar/prestacao-contas/despesas/export</code
+            >
+            <span class="status">Recomendado</span>
+          </div>
+          <div class="endpoint-body">
+            <div>
+              <h3>O que faz</h3>
+              <p>
+                Baixa um relatório em CSV/Excel com as despesas filtradas,
+                pronto para conferência e prestação de contas.
+              </p>
+              <pre><code>?startDate=2026-05-01
+&endDate=2026-05-31
+&format=csv</code></pre>
+            </div>
+            <div>
+              <h3>Colunas sugeridas</h3>
+              <pre><code>Regional
+Data
+Categoria
+Descrição
+Valor
+Coordenador
+Status
+Tem comprovante
+Quantidade de anexos
+IDs dos anexos</code></pre>
+            </div>
+          </div>
+        </article>
+
+        <article class="endpoint">
+          <div class="endpoint-head">
+            <span class="method">GET</span>
+            <code class="route"
+              >/api/v1/senar/prestacao-contas/anexos/{attachmentId}/access</code
+            >
+            <span class="status">Pendente</span>
+          </div>
+          <div class="endpoint-body">
+            <div>
+              <h3>O que faz</h3>
+              <p>
+                Gera link temporário para abrir ou baixar um comprovante. Hoje o
+                sistema já usa URL assinada do R2 com expiração padrão de 15
+                minutos.
+              </p>
+              <pre><code>?mode=download</code></pre>
+            </div>
+            <div>
+              <h3>Exemplo de resposta</h3>
+              <pre><code>{
+  "url": "https://cdn.exemplo.com/assinada...",
+  "expiresInSeconds": 900
+}</code></pre>
+              <p>
+                Decisão para Pedro: a API deve retornar link temporário ou
+                apenas metadados do comprovante?
+              </p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section aria-labelledby="relatorio">
+        <h2 id="relatorio">Modelo de Relatório</h2>
+        <p>
+          Uma alternativa mais simples para o primeiro uso é entregar um
+          relatório consolidado pronto, mantendo a API para evolução posterior.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Regional</th>
+              <th>Data</th>
+              <th>Categoria</th>
+              <th>Descrição</th>
+              <th>Valor</th>
+              <th>Coordenador</th>
+              <th>Comprovante</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Norte</td>
+              <td>05/05/2026</td>
+              <td>Combustível</td>
+              <td>Abastecimento viagem técnica</td>
+              <td>R$ 220,00</td>
+              <td>Letícia Aurélio dos Santos</td>
+              <td>Sim</td>
+            </tr>
+            <tr>
+              <td>Sul</td>
+              <td>06/05/2026</td>
+              <td>Alimentação</td>
+              <td>Almoço em atividade regional</td>
+              <td>R$ 86,40</td>
+              <td>Thiago Francisco Rosa</td>
+              <td>Sim</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="estado">
+        <h2 id="estado">Estado Atual do Sistema</h2>
+        <div class="grid">
+          <article class="panel">
+            <h3>Já existe</h3>
+            <ul>
+              <li>Transações por space/regional.</li>
+              <li>Relatórios por space.</li>
+              <li>Upload de anexos em PDF/imagem.</li>
+              <li>Links temporários para anexos no R2.</li>
+              <li>Exportação de relatórios em PDF/CSV.</li>
+            </ul>
+          </article>
+          <article class="panel">
+            <h3>Precisa construir</h3>
+            <ul>
+              <li>Token externo específico do SENAR.</li>
+              <li>Consulta em lote das 12 regionais.</li>
+              <li>Contrato consolidado de prestação de contas.</li>
+              <li>Auditoria e revogação do token.</li>
+              <li>Limites por período e paginação.</li>
+            </ul>
+          </article>
+          <article class="panel">
+            <h3>Decisão importante</h3>
+            <p>
+              Confirmar se Pedro precisa de API JSON, relatório CSV/Excel
+              pronto, links de comprovantes ou uma combinação dos três.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="perguntas">
+        <h2 id="perguntas">Perguntas Para Pedro</h2>
+        <div class="questions">
+          <article class="question">
+            <h3>Quem vai consumir?</h3>
+            <p>
+              Pedro diretamente, equipe interna, BI, ERP ou outro sistema do
+              SENAR?
+            </p>
+          </article>
+          <article class="question">
+            <h3>Formato ideal</h3>
+            <p>
+              JSON para integração, CSV/Excel para operação, ou os dois?
+            </p>
+          </article>
+          <article class="question">
+            <h3>Comprovantes</h3>
+            <p>
+              Precisa baixar os anexos pela API ou basta saber que existem?
+            </p>
+          </article>
+          <article class="question">
+            <h3>Consolidação</h3>
+            <p>
+              Ele quer todas as regionais juntas, separadas por regional, ou
+              ambas as visões?
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="recomendacao">
+        <h2 id="recomendacao">Recomendação</h2>
+        <div class="callout warn">
+          <p>
+            Para a primeira entrega, validar com Pedro um relatório CSV/Excel
+            consolidado e manter a API como contrato técnico evolutivo. Isso
+            reduz risco de construir endpoint que não encaixa no fluxo real de
+            prestação de contas.
+          </p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
